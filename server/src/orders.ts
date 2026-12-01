@@ -1,4 +1,4 @@
-export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'cancelled';
+export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'cancelled' | 'refunded';
 
 export interface Order {
   id: number;
