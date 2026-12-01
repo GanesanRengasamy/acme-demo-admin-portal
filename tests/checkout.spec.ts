@@ -12,4 +12,13 @@ describe('checkout', () => {
     await new Promise((r) => setTimeout(r, 8));
     expect(total).toBe(25);
   });
+
+  it('rounds checkout total to two decimal places', async () => {
+    const total = await checkoutTotal([
+      { price: 10.1, quantity: 1 },
+      { price: 10.1, quantity: 1 },
+      { price: 10.1, quantity: 1 },
+    ]);
+    expect(total).toBe(30.3);
+  });
 });

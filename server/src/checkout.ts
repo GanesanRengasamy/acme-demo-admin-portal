@@ -11,5 +11,6 @@ export async function getPrice(item: CartItem): Promise<number> {
 
 export async function checkoutTotal(items: CartItem[]): Promise<number> {
   const prices = await Promise.all(items.map(getPrice));
-  return prices.reduce((sum, p) => sum + p, 0);
+  const total = prices.reduce((sum, p) => sum + p, 0);
+  return Math.round((total + Number.EPSILON) * 100) / 100;
 }
