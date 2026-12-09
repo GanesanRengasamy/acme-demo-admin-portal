@@ -2,8 +2,8 @@
 
 A small demo admin portal for Acme. It has an Express API and a React front end.
 
-- `server/`: Express and TypeScript API with 200 in-memory orders.
-- `web/`: React, TypeScript and Vite. The Orders page uses the Syncfusion React Data Grid with paging, sorting and filtering in a dark theme.
+- `server/`: Express and TypeScript API with 200 in-memory orders and an in-memory expense tracker.
+- `web/`: React, TypeScript and Vite. The Expenses page tracks spending: summary cards, totals by category and month, filters, and a form to add, edit and delete expenses. The Orders page uses the Syncfusion React Data Grid with paging, sorting and filtering in a dark theme.
 - `tests/`: Vitest tests.
 - `docs/openapi.yaml`: API description.
 
@@ -32,3 +32,8 @@ npm test
 
 - `GET /orders` returns all orders.
 - `GET /orders/:id` returns one order, or 404.
+- `GET /expenses` lists expenses, newest first. Optional `category` and `month` (`YYYY-MM`) filters.
+- `GET /expenses/summary` returns the total, count and per-category totals (optionally for one `month`), plus totals for every month.
+- `GET /expenses/:id`, `POST /expenses`, `PUT /expenses/:id`, `DELETE /expenses/:id` read, create, update and delete one expense.
+
+Expenses are kept in memory (seeded with six months of 2025 data), so changes are lost when the API restarts.
