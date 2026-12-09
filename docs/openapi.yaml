@@ -56,8 +56,190 @@ paths:
                 properties:
                   error:
                     type: string
+  /expenses:
+    get:
+      summary: List expenses, newest first
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ExpenseCategory'
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+            example: '2025-03'
+      responses:
+        '200':
+          description: Matching expenses.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Expense'
+        '400':
+          description: Invalid category or month.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Create an expense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+      responses:
+        '201':
+          description: The created expense.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+        '400':
+          description: Invalid expense or malformed body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /expenses/summary:
+    get:
+      summary: Spending totals
+      description: total, count and byCategory cover the given month (or all time). byMonth always covers every month.
+      parameters:
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+      responses:
+        '200':
+          description: The summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseSummary'
+        '400':
+          description: Invalid month.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /expenses/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Get one expense
+      responses:
+        '200':
+          description: The expense.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+        '404':
+          description: No expense has this id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      summary: Replace an expense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+      responses:
+        '200':
+          description: The updated expense.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+        '400':
+          description: Invalid expense or malformed body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: No expense has this id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Delete an expense
+      responses:
+        '204':
+          description: Deleted.
+        '404':
+          description: No expense has this id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        details:
+          type: array
+          items: { type: string }
+    ExpenseCategory:
+      type: string
+      enum: [Housing, Food, Transport, Utilities, Health, Entertainment, Shopping, Other]
+    ExpenseInput:
+      type: object
+      required: [date, description, category, amount]
+      properties:
+        date: { type: string, format: date }
+        description: { type: string, minLength: 1, maxLength: 200 }
+        category: { $ref: '#/components/schemas/ExpenseCategory' }
+        amount: { type: number, exclusiveMinimum: true, minimum: 0, maximum: 1000000, description: Rounded to 2 decimals. }
+    Expense:
+      allOf:
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer }
+        - $ref: '#/components/schemas/ExpenseInput'
+    ExpenseSummary:
+      type: object
+      required: [total, count, byCategory, byMonth]
+      properties:
+        total: { type: number }
+        count: { type: integer }
+        byCategory:
+          type: array
+          items:
+            type: object
+            properties:
+              category: { $ref: '#/components/schemas/ExpenseCategory' }
+              total: { type: number }
+        byMonth:
+          type: array
+          items:
+            type: object
+            properties:
+              month: { type: string, example: '2025-03' }
+              total: { type: number }
     Order:
       type: object
       required: [id, customer, email, total, status, createdAt]
